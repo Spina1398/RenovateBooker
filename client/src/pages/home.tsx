@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link, useLocation } from "wouter";
 import { Calendar as CalendarIcon, Check, Home as HomeIcon, Wrench, PaintBucket, Hammer, Layers, Sparkles, Shield, Users, Award, Phone, Mail, MapPin, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -116,6 +117,7 @@ export default function Home() {
   const [date, setDate] = useState<Date>();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const form = useForm<InsertAppointment>({
     resolver: zodResolver(insertAppointmentSchema),
@@ -144,16 +146,13 @@ export default function Home() {
     mutationFn: async (data: InsertAppointment) => {
       return await apiRequest("POST", "/api/appointments", data);
     },
-    onSuccess: () => {
+    onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ["/api/appointments/availability"] });
       queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
-      toast({
-        title: "Appointment Requested!",
-        description: "We'll contact you shortly to confirm your consultation.",
-      });
-      form.reset();
-      setDate(undefined);
-      document.getElementById("booking")?.scrollIntoView({ behavior: "smooth" });
+      
+      sessionStorage.setItem("lastAppointment", JSON.stringify(variables));
+      
+      setLocation("/confirmation");
     },
     onError: (error: any) => {
       let errorMessage = "Failed to submit appointment. Please try again.";
@@ -680,6 +679,9 @@ export default function Home() {
 
           <div className="border-t mt-12 pt-8 text-center text-sm text-muted-foreground">
             <p>&copy; {new Date().getFullYear()} RenovatePro. All rights reserved. Licensed & Insured.</p>
+            <Link href="/admin">
+              <a className="text-xs hover:text-primary transition-colors mt-2 inline-block">Admin Dashboard</a>
+            </Link>
           </div>
         </div>
       </footer>
