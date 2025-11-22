@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { insertAppointmentSchema, type InsertAppointment } from "@shared/schema";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 import { format } from "date-fns";
 import heroImage from "@assets/generated_images/modern_renovated_kitchen_hero.png";
 import kitchenBefore from "@assets/generated_images/kitchen_before_renovation.png";
@@ -145,6 +145,8 @@ export default function Home() {
       return await apiRequest("POST", "/api/appointments", data);
     },
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments/availability"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
       toast({
         title: "Appointment Requested!",
         description: "We'll contact you shortly to confirm your consultation.",
