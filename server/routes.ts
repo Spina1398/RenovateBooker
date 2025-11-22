@@ -62,6 +62,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/appointments/:id/status", async (req, res) => {
+    try {
+      const { status } = req.body;
+      
+      if (!status || !["pending", "confirmed", "cancelled"].includes(status)) {
+        return res.status(400).json({ error: "Invalid status value" });
+      }
+      
+      const appointment = await storage.updateAppointmentStatus(req.params.id, status);
+      
+      if (!appointment) {
+        return res.status(404).json({ error: "Appointment not found" });
+      }
+      
+      res.json(appointment);
+    } catch (error) {
+      res.status(500).json({ error: "Failed to update appointment status" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
