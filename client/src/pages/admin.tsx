@@ -1,15 +1,39 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Calendar, Mail, MapPin, Phone, User, Wrench } from "lucide-react";
+import { Calendar, Mail, MapPin, Phone, User, Wrench, Check, X } from "lucide-react";
 import { Link } from "wouter";
 import { type Appointment } from "@shared/schema";
 import { format } from "date-fns";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Admin() {
+  const { toast } = useToast();
+  
   const { data: appointments, isLoading } = useQuery<Appointment[]>({
     queryKey: ["/api/appointments"],
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: string; status: string }) => {
+      return await apiRequest("PATCH", `/api/appointments/${id}/status`, { status });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/appointments"] });
+      toast({
+        title: "Status Updated",
+        description: "Appointment status has been updated successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to update appointment status.",
+        variant: "destructive",
+      });
+    },
   });
 
   const getStatusColor = (status: string) => {
@@ -127,15 +151,37 @@ export default function Admin() {
                       <p className="text-sm leading-relaxed">{appointment.projectDetails}</p>
                     </div>
                   </div>
-                  <div className="mt-6 pt-6 border-t flex items-center justify-between">
-                    <span className="text-xs text-muted-foreground">
+                  <div className="mt-6 pt-6 border-t space-y-4">
+                    <span className="text-xs text-muted-foreground block">
                       Requested {format(new Date(appointment.createdAt), "PPp")}
                     </span>
-                    <div className="flex gap-2">
-                      <Button variant="outline" size="sm" data-testid={`button-view-${appointment.id}`}>
-                        View Details
-                      </Button>
-                      <Button size="sm" data-testid={`button-contact-${appointment.id}`}>
+                    <div className="flex flex-wrap gap-2">
+                      {appointment.status === "pending" && (
+                        <>
+                          <Button 
+                            size="sm" 
+                            variant="default"
+                            onClick={() => updateStatusMutation.mutate({ id: appointment.id, status: "confirmed" })}
+                            disabled={updateStatusMutation.isPending}
+                            data-testid={`button-confirm-${appointment.id}`}
+                          >
+                            <Check className="mr-2 h-4 w-4" />
+                            Confirm
+                          </Button>
+                          <Button 
+                            size="sm" 
+                            variant="destructive"
+                            onClick={() => updateStatusMutation.mutate({ id: appointment.id, status: "cancelled" })}
+                            disabled={updateStatusMutation.isPending}
+                            data-testid={`button-cancel-${appointment.id}`}
+                          >
+                            <X className="mr-2 h-4 w-4" />
+                            Cancel
+                          </Button>
+                        </>
+                      )}
+                      <Button variant="outline" size="sm" data-testid={`button-contact-${appointment.id}`}>
+                        <Mail className="mr-2 h-4 w-4" />
                         Contact Client
                       </Button>
                     </div>

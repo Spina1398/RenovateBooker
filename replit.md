@@ -135,3 +135,15 @@ Preferred communication style: Simple, everyday language.
 - Static images stored in `attached_assets/generated_images/` directory
 - Images include hero shots, before/after portfolio examples, and client testimonials
 - Assets are aliased via `@assets` path for easy imports
+
+## Recent Changes
+
+### Completed Features (November 2025)
+1. **PostgreSQL Database Migration** - Migrated from in-memory storage to persistent PostgreSQL database using Neon
+2. **Admin Dashboard** (/admin) - Full appointment management interface with client details, status badges, and navigation
+3. **Appointment Confirmation Page** (/confirmation) - Dedicated post-booking confirmation with sessionStorage handoff and Google Calendar integration
+
+### Email Notifications (In Progress)
+- **Note**: User dismissed Resend integration setup. Email functionality will need to be implemented with manual SMTP configuration or alternative email service API keys stored as secrets.
+- Future implementation should use environment variables for email service credentials (SMTP_HOST, SMTP_PORT, EMAIL_API_KEY, etc.)
+- Consider implementing email templates for appointment confirmations and admin notifications
