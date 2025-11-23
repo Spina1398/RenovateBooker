@@ -1,4 +1,4 @@
-import { type User, type InsertUser, type Appointment, type InsertAppointment, users, appointments } from "@shared/schema";
+import { type User, type InsertUser, type Appointment, type InsertAppointment, type Service, type InsertService, users, appointments, services } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc } from "drizzle-orm";
 
@@ -12,6 +12,12 @@ export interface IStorage {
   getAppointment(id: string): Promise<Appointment | undefined>;
   getAppointmentsByDate(date: string): Promise<Appointment[]>;
   updateAppointmentStatus(id: string, status: string): Promise<Appointment | undefined>;
+
+  createService(service: InsertService): Promise<Service>;
+  getServices(): Promise<Service[]>;
+  getService(id: string): Promise<Service | undefined>;
+  updateService(id: string, service: Partial<InsertService>): Promise<Service | undefined>;
+  deleteService(id: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -70,6 +76,37 @@ export class DatabaseStorage implements IStorage {
       .where(eq(appointments.id, id))
       .returning();
     return appointment || undefined;
+  }
+
+  async createService(insertService: InsertService): Promise<Service> {
+    const [service] = await db
+      .insert(services)
+      .values(insertService)
+      .returning();
+    return service;
+  }
+
+  async getServices(): Promise<Service[]> {
+    return await db.select().from(services);
+  }
+
+  async getService(id: string): Promise<Service | undefined> {
+    const [service] = await db.select().from(services).where(eq(services.id, id));
+    return service || undefined;
+  }
+
+  async updateService(id: string, updates: Partial<InsertService>): Promise<Service | undefined> {
+    const [service] = await db
+      .update(services)
+      .set(updates)
+      .where(eq(services.id, id))
+      .returning();
+    return service || undefined;
+  }
+
+  async deleteService(id: string): Promise<boolean> {
+    const result = await db.delete(services).where(eq(services.id, id));
+    return true;
   }
 }
 
