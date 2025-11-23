@@ -295,6 +295,12 @@ export default function Home() {
               </Card>
             ))}
           </div>
+
+          <div className="text-center mt-12">
+            <Button asChild variant="outline" size="lg" data-testid="button-all-services">
+              <Link href="/services">View All Services with Pricing</Link>
+            </Button>
+          </div>
         </div>
       </section>
 

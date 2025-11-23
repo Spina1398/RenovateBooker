@@ -1,7 +1,27 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+
+export const services = pgTable("services", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  estimatedPrice: integer("estimated_price").notNull(), // price in cents
+  estimatedDays: integer("estimated_days").notNull(),
+});
+
+export const insertServiceSchema = createInsertSchema(services).omit({
+  id: true,
+}).extend({
+  name: z.string().min(3, "Service name must be at least 3 characters"),
+  description: z.string().min(20, "Description must be at least 20 characters"),
+  estimatedPrice: z.number().int().min(0, "Price must be a positive number"),
+  estimatedDays: z.number().int().min(1, "Estimated days must be at least 1"),
+});
+
+export type InsertService = z.infer<typeof insertServiceSchema>;
+export type Service = typeof services.$inferSelect;
 
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),

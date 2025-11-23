@@ -63,14 +63,19 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b sticky top-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 z-10">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <Wrench className="h-6 w-6 text-primary" />
             <h1 className="text-2xl font-semibold" data-testid="text-admin-title">Admin Dashboard</h1>
           </div>
-          <Button asChild variant="outline" data-testid="button-back-home">
-            <Link href="/">Back to Home</Link>
-          </Button>
+          <div className="flex gap-2">
+            <Button asChild variant="outline" size="sm" data-testid="button-services">
+              <Link href="/admin/services">Services</Link>
+            </Button>
+            <Button asChild variant="outline" data-testid="button-back-home">
+              <Link href="/">Back to Home</Link>
+            </Button>
+          </div>
         </div>
       </header>
 
